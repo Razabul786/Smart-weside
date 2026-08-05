@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ABC Company - Advanced ERP Fleet & Employee Management System</title>
+    <title>ABC Company - ERP Fleet, Room & Employee Management System</title>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- SheetJS for Excel -->
@@ -48,7 +48,7 @@
         .error-msg { color: #ef4444; font-size: 14px; margin-top: 12px; display: none; font-weight: 500; }
 
         /* Modal */
-        #branchModal {
+        #branchModal, #roomDetailModal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(15, 23, 42, 0.65); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(6px);
         }
@@ -92,9 +92,16 @@
         .card-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; }
         
         .card.c-emp .card-icon { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
-        .card.c-driver .card-icon { background: linear-gradient(135deg, #10b981, #059669); }
+        .card.c-room .card-icon { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
         .card.c-veh .card-icon { background: linear-gradient(135deg, #06b6d4, #0891b2); }
         .card.c-branch .card-icon { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+        /* Room Cards Grid on Dashboard */
+        .room-dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 20px; }
+        .room-dash-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .room-dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .room-staff-list { max-height: 150px; overflow-y: auto; font-size: 13px; }
+        .room-staff-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border-color); }
 
         /* Forms & Tables */
         .form-box, .table-box { background: var(--card-bg); padding: 30px; border-radius: 16px; margin-bottom: 30px; border: 1px solid var(--border-color); }
@@ -184,18 +191,35 @@
         </div>
     </div>
 
+    <!-- ROOM DETAILS MODAL -->
+    <div id="roomDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-room-title" style="color:var(--text-main);"><i class="fa-solid fa-door-open" style="color:#8b5cf6;"></i> Room Staff Details</h3>
+                <button class="close-btn" onclick="closeRoomDetailModal()">✕ Close</button>
+            </div>
+            <table>
+                <thead>
+                    <tr><th>Photo</th><th>Staff Name</th><th>Branch</th><th>Role</th><th>Contact</th></tr>
+                </thead>
+                <tbody id="modal-room-member-list"></tbody>
+            </table>
+        </div>
+    </div>
+
     <!-- MAIN APP -->
     <div id="app-container">
         <sidebar>
             <div class="sidebar-top">
                 <div class="sidebar-icon active" id="nav-0" onclick="switchTab(0)" title="Dashboard"><i class="fa-solid fa-chart-pie"></i></div>
-                <div class="sidebar-icon" id="nav-1" onclick="switchTab(1)" title="Branch Management"><i class="fa-solid fa-code-branch"></i></div>
-                <div class="sidebar-icon" id="nav-2" onclick="switchTab(2)" title="Employee Management"><i class="fa-solid fa-users"></i></div>
-                <div class="sidebar-icon" id="nav-3" onclick="switchTab(3)" title="Daily Attendance"><i class="fa-solid fa-calendar-check"></i></div>
-                <div class="sidebar-icon" id="nav-4" onclick="switchTab(4)" title="Vehicle & Driver Mapping"><i class="fa-solid fa-truck"></i></div>
-                <div class="sidebar-icon" id="nav-5" onclick="switchTab(5)" title="Tasks & Complaints"><i class="fa-solid fa-list-check"></i></div>
-                <div class="sidebar-icon" id="nav-6" onclick="switchTab(6)" title="Excel Hub"><i class="fa-solid fa-file-excel"></i></div>
-                <div class="sidebar-icon" id="nav-7" onclick="switchTab(7)" title="User Management"><i class="fa-solid fa-user-shield"></i></div>
+                <div class="sidebar-icon" id="nav-1" onclick="switchTab(1)" title="Branch & Hierarchy Management"><i class="fa-solid fa-code-branch"></i></div>
+                <div class="sidebar-icon" id="nav-2" onclick="switchTab(2)" title="Room Management"><i class="fa-solid fa-door-open"></i></div>
+                <div class="sidebar-icon" id="nav-3" onclick="switchTab(3)" title="Employee Management"><i class="fa-solid fa-users"></i></div>
+                <div class="sidebar-icon" id="nav-4" onclick="switchTab(4)" title="Daily Attendance"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="sidebar-icon" id="nav-5" onclick="switchTab(5)" title="Vehicle & Driver Mapping"><i class="fa-solid fa-truck"></i></div>
+                <div class="sidebar-icon" id="nav-6" onclick="switchTab(6)" title="Tasks & Complaints"><i class="fa-solid fa-list-check"></i></div>
+                <div class="sidebar-icon" id="nav-7" onclick="switchTab(7)" title="Excel Hub"><i class="fa-solid fa-file-excel"></i></div>
+                <div class="sidebar-icon" id="nav-8" onclick="switchTab(8)" title="User Management"><i class="fa-solid fa-user-shield"></i></div>
             </div>
             <div class="sidebar-bottom">
                 <div class="sidebar-icon" onclick="logout()" title="Logout" style="color: #ef4444;"><i class="fa-solid fa-right-from-bracket"></i></div>
@@ -224,9 +248,9 @@
                             <div class="card-info"><h3>Total Employees</h3><div class="number" id="dash-total-emp">0</div></div>
                             <div class="card-icon"><i class="fa-solid fa-users"></i></div>
                         </div>
-                        <div class="card c-driver">
-                            <div class="card-info"><h3>Total Drivers</h3><div class="number" id="dash-total-drivers">0</div></div>
-                            <div class="card-icon"><i class="fa-solid fa-id-card-clip"></i></div>
+                        <div class="card c-room">
+                            <div class="card-info"><h3>Total Rooms</h3><div class="number" id="dash-total-rooms">0</div></div>
+                            <div class="card-icon"><i class="fa-solid fa-door-open"></i></div>
                         </div>
                         <div class="card c-veh">
                             <div class="card-info"><h3>Total Vehicles</h3><div class="number" id="dash-total-vehicles">0</div></div>
@@ -239,6 +263,12 @@
                     </div>
                     
                     <div class="table-box">
+                        <h3><i class="fa-solid fa-door-open" style="color:#8b5cf6;"></i> Live Room & Staff Distribution Dashboard</h3>
+                        <p style="color:var(--text-muted); font-size:13px; margin-bottom:15px;">किस कमरे में कौन सा स्टाफ और किस ब्रांच का आदमी ठहरा हुआ है, उसकी पूरी लाइव जानकारी:</p>
+                        <div class="room-dashboard-grid" id="dash-room-grid"></div>
+                    </div>
+
+                    <div class="table-box">
                         <h3><i class="fa-solid fa-chart-line" style="color:#3b82f6;"></i> Branch Hierarchy & Summary</h3>
                         <table>
                             <thead>
@@ -249,35 +279,8 @@
                     </div>
                 </div>
 
-                <!-- TAB 1: BRANCH MANAGEMENT -->
+                <!-- TAB 1: BRANCH & HIERARCHY MANAGEMENT -->
                 <div id="tab-1" class="tab-content">
                     <div class="form-box">
-                        <h3 id="branch-form-title"><i class="fa-solid fa-plus-circle" style="color:#3b82f6;"></i> Add New Branch</h3>
-                        <form id="branchForm" onsubmit="saveBranch(event)">
-                            <input type="hidden" id="editBranchIndex" value="-1">
-                            <div class="form-grid">
-                                <div><label>Branch Name *</label><input type="text" id="branchName" placeholder="e.g. Riyadh / Jeddah" required></div>
-                                <div><label>Manager Name</label><input type="text" id="branchManager" placeholder="Manager Name"></div>
-                                <div><label>Area Supervisor Name</label><input type="text" id="branchAreaSup" placeholder="Area Supervisor"></div>
-                                <div><label>Supervisor Name</label><input type="text" id="branchSup" placeholder="Supervisor Name"></div>
-                            </div>
-                            <button type="submit" class="btn-action" id="branchSubmitBtn">Save Branch</button>
-                            <button type="button" id="branchCancelBtn" onclick="resetBranchForm()" style="display:none; background:#64748b; margin-left:10px;" class="btn-action">Cancel</button>
-                        </form>
-                    </div>
-                    <div class="table-box">
-                        <h3><i class="fa-solid fa-list" style="color:#3b82f6;"></i> Branches Hub</h3>
-                        <table>
-                            <thead><tr><th>Branch Name</th><th>Manager</th><th>Area Supervisor</th><th>Supervisor</th><th>Actions</th></tr></thead>
-                            <tbody id="branchTableBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- TAB 2: EMPLOYEES -->
-                <div id="tab-2" class="tab-content">
-                    <div class="form-box">
-                        <h3><i class="fa-solid fa-user-plus" style="color:#3b82f6;"></i> Register New Employee</h3>
-                        <form id="employeeForm" onsubmit="saveEmployee(event)">
-                            <div class="form-grid">
-                                <div><label>Full Name *</label><input type="text" id="empName" placeholder="Employee Name" required><
+                        <h3 id="branch-form-title"><i class="fa-solid fa-plus-circle" style="color:#3b82f6;"></i> Add New Branch & Assign Leadership (Manager, Area Supervisor, Supervisor)</h3>
+              
