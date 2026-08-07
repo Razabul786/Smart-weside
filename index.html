@@ -276,4 +276,894 @@
                     </div>
                 </div>
 
-                <!-- TAB 2: EMPLOY
+                <!-- TAB 2: EMPLOYEES & DRIVERS -->
+                <div id="tab-2" class="tab-content">
+                    <div class="form-box">
+                        <h3 id="emp-form-title"><i class="fa-solid fa-user-plus" style="color:#3b82f6;"></i> Register Employee & Driver Information</h3>
+                        <form id="employeeForm" onsubmit="saveEmployee(event)">
+                            <input type="hidden" id="editEmpIndex" value="-1">
+                            <div class="form-grid">
+                                <div><label>Full Name *</label><input type="text" id="empName" placeholder="Employee Name" required></div>
+                                <div><label>Company Number *</label><input type="text" id="empCompanyNo" placeholder="e.g. COMP-1001" required></div>
+                                <div><label>Iqama / ID Number *</label><input type="text" id="empId" placeholder="Iqama / Identification Number" required></div>
+                                <div><label>Passport Number</label><input type="text" id="empPassport" placeholder="Passport Number"></div>
+                                <div><label>Contact Number / Mobile (WhatsApp) *</label><input type="text" id="empContact" placeholder="e.g. +9665XXXXXXXX" required></div>
+                                <div><label>Assign Branch *</label><select id="empBranch" required><option value="">Select Branch</option></select></div>
+                                <div>
+                                    <label>Role</label>
+                                    <select id="empRole" onchange="toggleDriverVehicleField()">
+                                        <option value="Employee">General Employee</option>
+                                        <option value="Driver">Driver</option>
+                                        <option value="Tea Boy">Tea Boy</option>
+                                        <option value="Tea Girl">Tea Girl</option>
+                                    </select>
+                                </div>
+                                <div id="driverVehicleDiv" style="display: none;"><label>Assign Vehicle Number (Optional)</label><input type="text" id="empVehicleNo" placeholder="e.g., ABC-1234"></div>
+                                <div><label><i class="fa-solid fa-id-badge" style="color:#3b82f6;"></i> Staff Profile Photo</label><input type="file" id="empPhoto" accept="image/*"></div>
+                            </div>
+                            <button type="submit" class="btn-action" id="empSubmitBtn">Save Staff Member</button>
+                            <button type="button" id="empCancelBtn" onclick="resetEmpForm()" style="display:none; background:#64748b; margin-left:10px;" class="btn-action">Cancel</button>
+                        </form>
+                    </div>
+                    <div class="table-box">
+                        <h3><i class="fa-solid fa-id-card" style="color:#3b82f6;"></i> Staff Directory & Details</h3>
+                        <table>
+                            <thead><tr><th>Photo</th><th>Name & Company No</th><th>Iqama & Passport</th><th>Branch & Role</th><th>Assigned Vehicle</th><th>WhatsApp Alert</th><th>Action</th></tr></thead>
+                            <tbody id="employeeTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 3: ROOM ACCOMMODATION -->
+                <div id="tab-3" class="tab-content">
+                    <div class="form-box">
+                        <h3><i class="fa-solid fa-door-open" style="color:#f59e0b;"></i> Room & Accommodation Management</h3>
+                        <form id="roomForm" onsubmit="saveRoom(event)">
+                            <div class="form-grid">
+                                <div><label>Room Number / Name *</label><input type="text" id="roomNumber" placeholder="e.g. Room 101 / Block A" required></div>
+                                <div><label>Building / Location</label><input type="text" id="roomBuilding" placeholder="e.g. Camp 1"></div>
+                                <div><label>Maximum Capacity</label><input type="number" id="roomCapacity" placeholder="e.g. 4" min="1" required></div>
+                            </div>
+                            <button type="submit" class="btn-action" style="background: linear-gradient(135deg, #f59e0b, #d97706);">Save Room</button>
+                        </form>
+                    </div>
+
+                    <div class="form-box" style="margin-top: 20px;">
+                        <h3><i class="fa-solid fa-bed" style="color:#3b82f6;"></i> Assign Staff / Driver to Room</h3>
+                        <form id="roomAssignForm" onsubmit="assignRoomMember(event)">
+                            <div class="form-grid">
+                                <div><label>Select Room *</label><select id="assignRoomId" required><option value="">Select Room</option></select></div>
+                                <div><label>Select Staff Member *</label><select id="assignStaffId" required><option value="">Select Staff</option></select></div>
+                            </div>
+                            <button type="submit" class="btn-action">Allocate Room</button>
+                        </form>
+                    </div>
+
+                    <div class="table-box">
+                        <h3><i class="fa-solid fa-list-check" style="color:#f59e0b;"></i> Room Occupancy & Tracking List</h3>
+                        <table>
+                            <thead><tr><th>Room Number</th><th>Building</th><th>Capacity</th><th>Current Occupants Count</th><th>Assigned Staff Names</th><th>Action</th></tr></thead>
+                            <tbody id="roomTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 4: DAILY ATTENDANCE -->
+                <div id="tab-4" class="tab-content">
+                    <div class="form-box">
+                        <h3><i class="fa-solid fa-calendar-check" style="color:#10b981;"></i> Daily Attendance Tracker</h3>
+                        <p style="color:var(--text-muted); margin-bottom:20px; font-size:13px;">Manage daily attendance status (Present / Absent / Leave) for all personnel.</p>
+                        <table>
+                            <thead><tr><th>Staff Name</th><th>Company No</th><th>Branch</th><th>Role</th><th>Today's Attendance Status</th></tr></thead>
+                            <tbody id="attendanceTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 5: VEHICLE & DRIVER MAPPING -->
+                <div id="tab-5" class="tab-content">
+                    <div class="form-box">
+                        <h3 id="veh-form-title"><i class="fa-solid fa-link" style="color:#3b82f6;"></i> Assign Fleet Vehicle to Driver</h3>
+                        <form id="vehicleForm" onsubmit="saveVehicle(event)">
+                            <input type="hidden" id="editVehIndex" value="-1">
+                            <div class="form-grid">
+                                <div><label>Vehicle Number Plate *</label><input type="text" id="vehNumber" placeholder="e.g., ABC-1234" required></div>
+                                <div><label>Select Driver</label><select id="vehDriver"><option value="">Select Driver</option></select></div>
+                                <div><label>Vehicle Model / Make</label><input type="text" id="vehModel" placeholder="e.g., Toyota Hilux 2025"></div>
+                            </div>
+                            <button type="submit" class="btn-action" id="vehSubmitBtn">Save Vehicle Mapping</button>
+                            <button type="button" id="vehCancelBtn" onclick="resetVehForm()" style="display:none; background:#64748b; margin-left:10px;" class="btn-action">Cancel</button>
+                        </form>
+                    </div>
+                    <div class="table-box">
+                        <h3><i class="fa-solid fa-car-side" style="color:#3b82f6;"></i> Fleet Assignments List</h3>
+                        <table>
+                            <thead><tr><th>Vehicle Logo & Number</th><th>Assigned Driver</th><th>Vehicle Model</th><th>WhatsApp Driver Alert</th><th>Action</th></tr></thead>
+                            <tbody id="vehicleTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 6: EXCEL HUB -->
+                <div id="tab-6" class="tab-content">
+                    <div class="form-box">
+                        <h3><i class="fa-solid fa-file-excel" style="color:#10b981;"></i> Excel Sync & Cloud Data Backup</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 25px; font-size: 14px;">Backup all employee records, vehicle mappings, rooms, and attendance data into Excel.</p>
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px;">
+                            <button class="btn-action" onclick="exportToExcel()" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fa-solid fa-file-excel"></i> Export All Data to Excel</button>
+                            <input type="file" id="uploadExcel" style="display: none;" onchange="importFromExcel(event)" accept=".xlsx">
+                            <button class="btn-action" onclick="document.getElementById('uploadExcel').click()" style="background: linear-gradient(135deg, #06b6d4, #0891b2);"><i class="fa-solid fa-file-import"></i> Import Data from Excel</button>
+                        </div>
+
+                        <hr style="border: 0; border-top: 1px solid var(--border-color); margin-bottom: 25px;">
+
+                        <h3><i class="fa-solid fa-file-arrow-down" style="color:#3b82f6;"></i> Branch-Wise Excel Export</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 14px;">Download specific employee staff data filtered by individual branch.</p>
+                        <div class="form-grid" style="align-items: flex-end;">
+                            <div>
+                                <label>Select Branch for Export</label>
+                                <select id="exportBranchSelect"><option value="">Select Branch</option></select>
+                            </div>
+                            <div>
+                                <button class="btn-action" onclick="exportBranchExcel()"><i class="fa-solid fa-download"></i> Download Branch Excel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 7: USER MANAGEMENT -->
+                <div id="tab-7" class="tab-content">
+                    <div class="form-box">
+                        <h3><i class="fa-solid fa-user-shield" style="color:#3b82f6;"></i> Create System User & Permissions</h3>
+                        <form onsubmit="createNewUser(event)">
+                            <div class="form-grid">
+                                <div><label>Username *</label><input type="text" id="newUsername" placeholder="Username" required></div>
+                                <div><label>Password *</label><input type="password" id="newPassword" placeholder="Password" required></div>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label style="margin-bottom: 8px;">Allowed Modules:</label>
+                                <div style="display:flex; gap:15px; flex-wrap:wrap;">
+                                    <label><input type="checkbox" class="perm-checkbox" value="0" checked> Dashboard</label>
+                                    <label><input type="checkbox" class="perm-checkbox" value="1"> Branches</label>
+                                    <label><input type="checkbox" class="perm-checkbox" value="2"> Staff</label>
+                                    <label><input type="checkbox" class="perm-checkbox" value="3"> Rooms</label>
+                                    <label><input type="checkbox" class="perm-checkbox" value="4"> Attendance</label>
+                                    <label><input type="checkbox" class="perm-checkbox" value="5"> Vehicles</label>
+                                    <label><input type="checkbox" class="perm-checkbox" value="6"> Excel Hub</label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-action">Create User</button>
+                        </form>
+                    </div>
+                    <div class="table-box">
+                        <h3><i class="fa-solid fa-users-gear" style="color:#3b82f6;"></i> System Users</h3>
+                        <table>
+                            <thead><tr><th>Username</th><th>Role</th><th>Allowed Tabs</th><th>Action</th></tr></thead>
+                            <tbody id="userTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let usersData = JSON.parse(localStorage.getItem('abc_users_rbac')) || [
+            { username: 'admin', password: 'admin123', role: 'admin', permissions: [0, 1, 2, 3, 4, 5, 6, 7] },
+            { username: 'user1', password: 'pass123', role: 'user', permissions: [0, 2, 3, 4] }
+        ];
+
+        let currentUser = JSON.parse(localStorage.getItem('abc_current_user')) || null;
+        let employees = JSON.parse(localStorage.getItem('abc_employees')) || [];
+        let branches = JSON.parse(localStorage.getItem('abc_branches')) || [{ name: 'Head Office', manager: 'John', areaSup: 'Alex', sup: 'Robert' }];
+        let vehicles = JSON.parse(localStorage.getItem('abc_vehicles')) || [];
+        let rooms = JSON.parse(localStorage.getItem('abc_rooms')) || [];
+        let attendance = JSON.parse(localStorage.getItem('abc_attendance')) || {};
+
+        window.onload = function() {
+            if(currentUser) {
+                showApp();
+            } else {
+                document.getElementById('login-screen').style.display = 'flex';
+                document.getElementById('app-container').style.display = 'none';
+            }
+        };
+
+        function handleLogin() {
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value.trim();
+            const found = usersData.find(x => x.username === u && x.password === p);
+            if(found) {
+                currentUser = found;
+                localStorage.setItem('abc_current_user', JSON.stringify(currentUser));
+                showApp();
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        }
+
+        function showApp() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-container').style.display = 'flex';
+            document.getElementById('current-user-badge').innerHTML = `<i class="fa-solid fa-user-circle"></i> ${currentUser.username} (${currentUser.role})`;
+            setupSidebarPermissions();
+            switchTab(currentUser.permissions[0] ?? 0);
+        }
+
+        function logout() {
+            localStorage.removeItem('abc_current_user');
+            currentUser = null;
+            document.getElementById('app-container').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('error-msg').style.display = 'none';
+        }
+
+        function toggleDarkMode() {
+            const body = document.body;
+            const icon = document.getElementById('dark-icon');
+            if(body.getAttribute('data-theme') === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fa-solid fa-sun';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                icon.className = 'fa-solid fa-moon';
+            }
+        }
+
+        function setupSidebarPermissions() {
+            for(let i=0; i<=7; i++) {
+                let el = document.getElementById(`nav-${i}`);
+                if(el) {
+                    if(currentUser.role === 'admin' || currentUser.permissions.includes(i)) el.classList.remove('hidden-tab');
+                    else el.classList.add('hidden-tab');
+                }
+            }
+        }
+
+        function switchTab(index) {
+            if(currentUser && currentUser.role !== 'admin' && !currentUser.permissions.includes(index)) {
+                alert('Access Denied!');
+                return;
+            }
+            const tabs = document.querySelectorAll('.tab-content');
+            const icons = document.querySelectorAll('.sidebar-top .sidebar-icon');
+            const titles = ["Dashboard Overview", "Branch Management", "Staff & Driver Management", "Room Accommodation", "Daily Attendance", "Vehicle & Driver Mapping", "Excel Hub", "User Access Management"];
+
+            tabs.forEach((tab, i) => {
+                tab.classList.remove('active');
+                if(icons[i]) icons[i].classList.remove('active');
+                if(i === index) {
+                    tab.classList.add('active');
+                    if(icons[i]) icons[i].classList.add('active');
+                    document.getElementById('page-title').innerText = titles[i];
+                }
+            });
+            refreshAll();
+        }
+
+        function refreshAll() {
+            renderBranches();
+            refreshDropdowns();
+            renderEmployees();
+            renderRooms();
+            renderAttendance();
+            renderVehicles();
+            updateDashboard();
+            if(currentUser && currentUser.role === 'admin') renderUserTable();
+        }
+
+        function saveBranch(e) {
+            e.preventDefault();
+            const index = parseInt(document.getElementById('editBranchIndex').value);
+            const bName = document.getElementById('branchName').value.trim();
+            const bManager = document.getElementById('branchManager').value.trim() || 'N/A';
+            const bAreaSup = document.getElementById('branchAreaSup').value.trim() || 'N/A';
+            const bSup = document.getElementById('branchSup').value.trim() || 'N/A';
+
+            if(index === -1) {
+                branches.push({ name: bName, manager: bManager, areaSup: bAreaSup, sup: bSup });
+            } else {
+                let oldName = branches[index].name;
+                branches[index] = { name: bName, manager: bManager, areaSup: bAreaSup, sup: bSup };
+                
+                if(oldName !== bName) {
+                    employees.forEach(emp => {
+                        if(emp.branch === oldName) emp.branch = bName;
+                    });
+                    localStorage.setItem('abc_employees', JSON.stringify(employees));
+                }
+            }
+            localStorage.setItem('abc_branches', JSON.stringify(branches));
+            resetBranchForm();
+            refreshAll();
+        }
+
+        function resetBranchForm() {
+            document.getElementById('branchForm').reset();
+            document.getElementById('editBranchIndex').value = '-1';
+            document.getElementById('branchSubmitBtn').innerText = 'Save Branch';
+            document.getElementById('branchCancelBtn').style.display = 'none';
+        }
+
+        function renderBranches() {
+            const tbody = document.getElementById('branchTableBody');
+            tbody.innerHTML = '';
+            branches.forEach((b, index) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${b.name}</strong></td><td>${b.manager}</td><td>${b.areaSup}</td><td>${b.sup}</td>
+                        <td>
+                            <button onclick="editBranch(${index})" style="background:#3b82f6; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">Edit</button>
+                            <button onclick="deleteBranch(${index})" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; margin-left:5px;">Delete</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function editBranch(index) {
+            const b = branches[index];
+            document.getElementById('branchName').value = b.name;
+            document.getElementById('branchManager').value = b.manager;
+            document.getElementById('branchAreaSup').value = b.areaSup;
+            document.getElementById('branchSup').value = b.sup;
+            document.getElementById('editBranchIndex').value = index;
+            document.getElementById('branchSubmitBtn').innerText = 'Update Branch';
+            document.getElementById('branchCancelBtn').style.display = 'inline-block';
+            switchTab(1);
+        }
+
+        function deleteBranch(index) {
+            if(confirm('Delete this branch?')) {
+                branches.splice(index, 1);
+                localStorage.setItem('abc_branches', JSON.stringify(branches));
+                refreshAll();
+            }
+        }
+
+        function refreshDropdowns() {
+            const bSel = document.getElementById('empBranch');
+            bSel.innerHTML = '<option value="">Select Branch</option>';
+            branches.forEach(b => bSel.innerHTML += `<option value="${b.name}">${b.name}</option>`);
+
+            const expSel = document.getElementById('exportBranchSelect');
+            if(expSel) {
+                expSel.innerHTML = '<option value="">Select Branch</option>';
+                branches.forEach(b => expSel.innerHTML += `<option value="${b.name}">${b.name}</option>`);
+            }
+
+            const dSel = document.getElementById('vehDriver');
+            dSel.innerHTML = '<option value="">Select Driver</option>';
+            employees.filter(e => e.role === 'Driver').forEach(d => dSel.innerHTML += `<option value="${d.name}">${d.name}</option>`);
+
+            const rSel = document.getElementById('assignRoomId');
+            rSel.innerHTML = '<option value="">Select Room</option>';
+            rooms.forEach(r => rSel.innerHTML += `<option value="${r.roomNumber}">${r.roomNumber} (${r.building})</option>`);
+
+            const sSel = document.getElementById('assignStaffId');
+            sSel.innerHTML = '<option value="">Select Staff</option>';
+            employees.forEach(e => sSel.innerHTML += `<option value="${e.name}">${e.name} (${e.role})</option>`);
+        }
+
+        function toggleDriverVehicleField() {
+            const role = document.getElementById('empRole').value;
+            const div = document.getElementById('driverVehicleDiv');
+            if(role === 'Driver') {
+                div.style.display = 'block';
+            } else {
+                div.style.display = 'none';
+                document.getElementById('empVehicleNo').value = '';
+            }
+        }
+
+        function saveEmployee(e) {
+            e.preventDefault();
+            const photoInput = document.getElementById('empPhoto');
+            if(photoInput.files && photoInput.files[0]) {
+                let reader = new FileReader();
+                reader.onload = function(evt) { pushEmp(evt.target.result); };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else {
+                const editIdx = parseInt(document.getElementById('editEmpIndex').value);
+                let existingPhoto = '';
+                if(editIdx !== -1 && employees[editIdx]) {
+                    existingPhoto = employees[editIdx].photo || '';
+                }
+                pushEmp(existingPhoto);
+            }
+        }
+
+        function pushEmp(photoUrl) {
+            const index = parseInt(document.getElementById('editEmpIndex').value);
+            let name = document.getElementById('empName').value.trim();
+            let companyNo = document.getElementById('empCompanyNo').value.trim() || 'COMP-000';
+            let role = document.getElementById('empRole').value;
+            let vehicleNo = document.getElementById('empVehicleNo').value.trim();
+            let idNum = document.getElementById('empId').value.trim() || '-';
+            let passNum = document.getElementById('empPassport').value.trim() || '-';
+            let contactNum = document.getElementById('empContact').value.trim() || '-';
+            let branchName = document.getElementById('empBranch').value;
+
+            if(!branchName) {
+                alert('Please select a branch!');
+                return;
+            }
+
+            if(index === -1) {
+                employees.push({
+                    name: name,
+                    companyNo: companyNo,
+                    id: idNum,
+                    passport: passNum,
+                    contact: contactNum,
+                    branch: branchName,
+                    role: role,
+                    vehicleNo: vehicleNo,
+                    photo: photoUrl
+                });
+            } else {
+                let oldName = employees[index].name;
+                employees[index] = {
+                    name: name,
+                    companyNo: companyNo,
+                    id: idNum,
+                    passport: passNum,
+                    contact: contactNum,
+                    branch: branchName,
+                    role: role,
+                    vehicleNo: vehicleNo,
+                    photo: photoUrl
+                };
+
+                if(oldName !== name) {
+                    rooms.forEach(r => {
+                        r.occupants = r.occupants.map(occ => occ === oldName ? name : occ);
+                    });
+                    localStorage.setItem('abc_rooms', JSON.stringify(rooms));
+                }
+            }
+            localStorage.setItem('abc_employees', JSON.stringify(employees));
+
+            if(role === 'Driver' && vehicleNo) {
+                let existingVeh = vehicles.find(v => v.number.toLowerCase() === vehicleNo.toLowerCase());
+                if(!existingVeh) {
+                    vehicles.push({ number: vehicleNo, driver: name, model: '-' });
+                    localStorage.setItem('abc_vehicles', JSON.stringify(vehicles));
+                } else {
+                    existingVeh.driver = name;
+                    localStorage.setItem('abc_vehicles', JSON.stringify(vehicles));
+                }
+            }
+
+            resetEmpForm();
+            refreshAll();
+            alert('Staff Member Saved Successfully!');
+        }
+
+        function resetEmpForm() {
+            document.getElementById('employeeForm').reset();
+            document.getElementById('editEmpIndex').value = '-1';
+            document.getElementById('empSubmitBtn').innerText = 'Save Staff Member';
+            document.getElementById('empCancelBtn').style.display = 'none';
+            document.getElementById('driverVehicleDiv').style.display = 'none';
+        }
+
+        function getRoleBadgeColor(role) {
+            if(role === 'Driver') return '#10b981';
+            if(role === 'Tea Boy' || role === 'Tea Girl') return '#f59e0b';
+            return '#3b82f6';
+        }
+
+        function renderEmployees() {
+            const tbody = document.getElementById('employeeTableBody');
+            tbody.innerHTML = '';
+            employees.forEach((emp, index) => {
+                let roleColor = getRoleBadgeColor(emp.role);
+                let logoIcon = `<i class="fa-solid ${emp.role==='Driver'?'fa-id-card-clip':(emp.role.includes('Tea')?'fa-mug-hot':'fa-user')}" style="color:${roleColor}; font-size:18px; margin-right:5px;" title="${emp.role}"></i>`;
+                let photoHtml = emp.photo ? `<img src="${emp.photo}" class="emp-photo-thumb">` : `<div class="emp-photo-thumb"><i class="fa-solid fa-user"></i></div>`;
+                let cleanPhone = emp.contact.replace(/[^0-9]/g, '');
+                let waMsg = encodeURIComponent(`Hello ${emp.name}, welcome to ABC Company.`);
+                let vehDisplay = emp.vehicleNo ? `<span class="badge" style="background:#06b6d4;"><i class="fa-solid fa-truck"></i> ${emp.vehicleNo}</span>` : '-';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><div style="display:flex; align-items:center; gap:8px;">${logoIcon} ${photoHtml}</div></td>
+                        <td><b>${emp.name}</b><br><small style="color:var(--text-muted);">Co. No: ${emp.companyNo || 'N/A'}</small></td>
+                        <td>Iqama/ID: ${emp.id}<br>Pass: ${emp.passport}</td>
+                        <td>${emp.branch} <span class="badge" style="background:${roleColor}">${emp.role}</span></td>
+                        <td>${vehDisplay}</td>
+                        <td>${cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=${waMsg}" target="_blank" class="whatsapp-btn"><i class="fa-brands fa-whatsapp"></i> Chat</a>` : '-'}</td>
+                        <td>
+                            <button onclick="editEmp(${index})" style="background:#3b82f6; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                            <button onclick="deleteEmp(${index})" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; margin-left:5px;"><i class="fa-solid fa-trash"></i> Delete</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function editEmp(index) {
+            const emp = employees[index];
+            document.getElementById('empName').value = emp.name;
+            document.getElementById('empCompanyNo').value = emp.companyNo || '';
+            document.getElementById('empId').value = emp.id;
+            document.getElementById('empPassport').value = emp.passport;
+            document.getElementById('empContact').value = emp.contact;
+            document.getElementById('empBranch').value = emp.branch;
+            document.getElementById('empRole').value = emp.role;
+            toggleDriverVehicleField();
+            document.getElementById('empVehicleNo').value = emp.vehicleNo || '';
+            document.getElementById('editEmpIndex').value = index;
+            document.getElementById('empSubmitBtn').innerText = 'Update Staff Member';
+            document.getElementById('empCancelBtn').style.display = 'inline-block';
+            switchTab(2);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteEmp(index) {
+            if(confirm('Delete this staff member?')) {
+                employees.splice(index, 1);
+                localStorage.setItem('abc_employees', JSON.stringify(employees));
+                refreshAll();
+            }
+        }
+
+        /* GLOBAL SEARCH FUNCTIONALITY */
+        function handleGlobalSearch() {
+            const query = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+            const container = document.getElementById('globalSearchResultsContainer');
+            const tbody = document.getElementById('globalSearchTableBody');
+
+            if(!query) {
+                container.style.display = 'none';
+                tbody.innerHTML = '';
+                return;
+            }
+
+            const results = employees.filter(emp => {
+                const nameMatch = emp.name && emp.name.toLowerCase().includes(query);
+                const mobileMatch = emp.contact && emp.contact.toLowerCase().includes(query);
+                const iqamaMatch = emp.id && emp.id.toLowerCase().includes(query);
+                const compMatch = emp.companyNo && emp.companyNo.toLowerCase().includes(query);
+                return nameMatch || mobileMatch || iqamaMatch || compMatch;
+            });
+
+            tbody.innerHTML = '';
+            if(results.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No staff members found matching "${query}".</td></tr>`;
+            } else {
+                results.forEach(emp => {
+                    let photoHtml = emp.photo ? `<img src="${emp.photo}" class="emp-photo-thumb">` : `<div class="emp-photo-thumb"><i class="fa-solid fa-user"></i></div>`;
+                    let cleanPhone = emp.contact.replace(/[^0-9]/g, '');
+                    let waMsg = encodeURIComponent(`Hello ${emp.name}, regarding ABC Company.`);
+                    let actualIndex = employees.indexOf(emp);
+                    let roleColor = getRoleBadgeColor(emp.role);
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${photoHtml}</td>
+                            <td><b>${emp.name}</b></td>
+                            <td><span class="badge" style="background:#0f172a;">${emp.companyNo || 'N/A'}</span></td>
+                            <td>${emp.id}</td>
+                            <td>${emp.contact} ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=${waMsg}" target="_blank" class="whatsapp-btn" style="padding:2px 6px; font-size:10px; margin-left:5px;"><i class="fa-brands fa-whatsapp"></i></a>` : ''}</td>
+                            <td>${emp.branch} <span class="badge" style="background:${roleColor}">${emp.role}</span></td>
+                            <td><button onclick="editEmp(${actualIndex})" style="background:#3b82f6; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;"><i class="fa-solid fa-pen-to-square"></i> Edit</button></td>
+                        </tr>`;
+                });
+            }
+            container.style.display = 'block';
+        }
+
+        function clearGlobalSearch() {
+            document.getElementById('globalSearchInput').value = '';
+            document.getElementById('globalSearchResultsContainer').style.display = 'none';
+            document.getElementById('globalSearchTableBody').innerHTML = '';
+        }
+
+        function saveRoom(e) {
+            e.preventDefault();
+            let roomNo = document.getElementById('roomNumber').value.trim();
+            let building = document.getElementById('roomBuilding').value.trim() || 'Main Camp';
+            let capacity = parseInt(document.getElementById('roomCapacity').value) || 4;
+
+            let existing = rooms.find(r => r.roomNumber.toLowerCase() === roomNo.toLowerCase());
+            if(existing) {
+                alert('Room number already exists!');
+                return;
+            }
+
+            rooms.push({ roomNumber: roomNo, building: building, capacity: capacity, occupants: [] });
+            localStorage.setItem('abc_rooms', JSON.stringify(rooms));
+            document.getElementById('roomForm').reset();
+            refreshAll();
+            alert('Room Added Successfully!');
+        }
+
+        function assignRoomMember(e) {
+            e.preventDefault();
+            let roomNo = document.getElementById('assignRoomId').value;
+            let staffName = document.getElementById('assignStaffId').value;
+
+            let room = rooms.find(r => r.roomNumber === roomNo);
+            if(!room) return;
+
+            if(room.occupants.length >= room.capacity) {
+                alert('Room is already at full capacity!');
+                return;
+            }
+
+            if(room.occupants.includes(staffName)) {
+                alert('Staff member is already assigned to this room!');
+                return;
+            }
+
+            room.occupants.push(staffName);
+            localStorage.setItem('abc_rooms', JSON.stringify(rooms));
+            document.getElementById('roomAssignForm').reset();
+            refreshAll();
+            alert('Staff Member Assigned to Room Successfully!');
+        }
+
+        function removeOccupant(roomNo, staffName) {
+            let room = rooms.find(r => r.roomNumber === roomNo);
+            if(room) {
+                room.occupants = room.occupants.filter(s => s !== staffName);
+                localStorage.setItem('abc_rooms', JSON.stringify(rooms));
+                refreshAll();
+            }
+        }
+
+        function deleteRoom(index) {
+            if(confirm('Delete this room?')) {
+                rooms.splice(index, 1);
+                localStorage.setItem('abc_rooms', JSON.stringify(rooms));
+                refreshAll();
+            }
+        }
+
+        function renderRooms() {
+            const tbody = document.getElementById('roomTableBody');
+            tbody.innerHTML = '';
+            rooms.forEach((r, index) => {
+                let occupantsList = r.occupants.length > 0 ? r.occupants.map(name => `<span class="badge" style="background:#3b82f6; margin:2px; display:inline-block;">${name} <i class="fa-solid fa-xmark" style="cursor:pointer; margin-left:4px;" onclick="removeOccupant('${r.roomNumber}', '${name}')"></i></span>`).join(' ') : '<span style="color:var(--text-muted)">No staff assigned yet</span>';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${r.roomNumber}</b></td>
+                        <td>${r.building}</td>
+                        <td>${r.capacity}</td>
+                        <td><span class="badge" style="background:${r.occupants.length>=r.capacity?'#ef4444':'#10b981'}">${r.occupants.length} / ${r.capacity}</span></td>
+                        <td>${occupantsList}</td>
+                        <td><button onclick="deleteRoom(${index})" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">Delete Room</button></td>
+                    </tr>`;
+            });
+        }
+
+        function renderAttendance() {
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = '';
+            let todayKey = new Date().toISOString().split('T')[0];
+            if(!attendance[todayKey]) attendance[todayKey] = {};
+
+            employees.forEach((emp, index) => {
+                let status = attendance[todayKey][index] || 'Present';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${emp.name}</b></td><td><span class="badge" style="background:#0f172a;">${emp.companyNo || 'N/A'}</span></td><td>${emp.branch}</td><td>${emp.role}</td>
+                        <td>
+                            <select onchange="updateAttendance(${index}, this.value)" style="width:140px;">
+                                <option value="Present" ${status==='Present'?'selected':''}>Present</option>
+                                <option value="Absent" ${status==='Absent'?'selected':''}>Absent</option>
+                                <option value="Leave" ${status==='Leave'?'selected':''}>On Leave</option>
+                            </select>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function updateAttendance(empIndex, val) {
+            let todayKey = new Date().toISOString().split('T')[0];
+            if(!attendance[todayKey]) attendance[todayKey] = {};
+            attendance[todayKey][empIndex] = val;
+            localStorage.setItem('abc_attendance', JSON.stringify(attendance));
+        }
+
+        function saveVehicle(e) {
+            e.preventDefault();
+            const index = parseInt(document.getElementById('editVehIndex').value);
+            let vehNum = document.getElementById('vehNumber').value.trim();
+            let driverName = document.getElementById('vehDriver').value || 'Unassigned';
+            let model = document.getElementById('vehModel').value.trim() || '-';
+
+            if(index === -1) {
+                vehicles.push({ number: vehNum, driver: driverName, model: model });
+            } else {
+                vehicles[index] = { number: vehNum, driver: driverName, model: model };
+            }
+            localStorage.setItem('abc_vehicles', JSON.stringify(vehicles));
+
+            if(driverName !== 'Unassigned') {
+                let empObj = employees.find(e => e.name === driverName);
+                if(empObj) {
+                    empObj.vehicleNo = vehNum;
+                    localStorage.setItem('abc_employees', JSON.stringify(employees));
+                }
+            }
+
+            resetVehForm();
+            refreshAll();
+            alert('Vehicle Mapping Saved!');
+        }
+
+        function resetVehForm() {
+            document.getElementById('vehicleForm').reset();
+            document.getElementById('editVehIndex').value = '-1';
+            document.getElementById('vehSubmitBtn').innerText = 'Save Vehicle Mapping';
+            document.getElementById('vehCancelBtn').style.display = 'none';
+        }
+
+        function renderVehicles() {
+            const tbody = document.getElementById('vehicleTableBody');
+            tbody.innerHTML = '';
+            vehicles.forEach((veh, index) => {
+                let matchedDriver = employees.find(e => e.name === veh.driver);
+                let phone = matchedDriver ? matchedDriver.contact.replace(/[^0-9]/g, '') : '';
+                let waBtn = phone ? `<a href="https://wa.me/${phone}?text=Vehicle%20Assigned:%20${veh.number}" target="_blank" class="whatsapp-btn"><i class="fa-brands fa-whatsapp"></i> Alert</a>` : '-';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><div style="display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-truck-fast" style="color:#06b6d4; font-size:18px;"></i> <b>${veh.number}</b></div></td>
+                        <td>${veh.driver}</td><td>${veh.model}</td><td>${waBtn}</td>
+                        <td>
+                            <button onclick="editVeh(${index})" style="background:#3b82f6; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">Edit</button>
+                            <button onclick="deleteVeh(${index})" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; margin-left:5px;">Delete</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function editVeh(index) {
+            const veh = vehicles[index];
+            document.getElementById('vehNumber').value = veh.number;
+            document.getElementById('vehDriver').value = veh.driver === 'Unassigned' ? '' : veh.driver;
+            document.getElementById('vehModel').value = veh.model;
+            document.getElementById('editVehIndex').value = index;
+            document.getElementById('vehSubmitBtn').innerText = 'Update Vehicle Mapping';
+            document.getElementById('vehCancelBtn').style.display = 'inline-block';
+            switchTab(5);
+        }
+
+        function deleteVeh(index) {
+            vehicles.splice(index, 1);
+            localStorage.setItem('abc_vehicles', JSON.stringify(vehicles));
+            refreshAll();
+        }
+
+        function updateDashboard() {
+            document.getElementById('dash-total-emp').innerText = employees.length;
+            document.getElementById('dash-total-drivers').innerText = employees.filter(e => e.role === 'Driver').length;
+            document.getElementById('dash-total-vehicles').innerText = vehicles.length;
+            document.getElementById('dash-total-rooms').innerText = rooms.length;
+
+            const fleetBody = document.getElementById('dash-fleet-tracking');
+            fleetBody.innerHTML = '';
+            if(vehicles.length === 0) {
+                fleetBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No active fleet vehicles mapped.</td></tr>`;
+            } else {
+                vehicles.forEach(v => {
+                    let drv = employees.find(e => e.name === v.driver);
+                    let drvContact = drv ? drv.contact : 'N/A';
+                    fleetBody.innerHTML += `
+                        <tr>
+                            <td><i class="fa-solid fa-truck" style="color:#06b6d4; margin-right:8px;"></i> <b>${v.number}</b></td>
+                            <td>${v.driver}</td>
+                            <td>${drvContact}</td>
+                            <td>${v.model}</td>
+                            <td><span class="badge" style="background:#10b981;">Active / On Duty</span></td>
+                        </tr>`;
+                });
+            }
+
+            const tbody = document.getElementById('dash-branch-summary');
+            tbody.innerHTML = '';
+            branches.forEach(b => {
+                let count = employees.filter(e => e.branch === b.name).length;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${b.name}</b></td><td>${b.manager}</td><td>${b.areaSup}</td><td>${b.sup}</td><td>Staff: <b>${count}</b></td>
+                        <td><button onclick="viewBranchModal('${b.name}')" style="background:#06b6d4; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">View</button></td>
+                    </tr>`;
+            });
+        }
+
+        function viewBranchModal(name) {
+            document.getElementById('modal-branch-title').innerHTML = `<i class="fa-solid fa-building" style="color:#3b82f6;"></i> Branch: ${name}`;
+            let bObj = branches.find(b => b.name === name);
+            document.getElementById('modal-branch-info').innerHTML = `
+                <div><small>Manager</small><b>${bObj.manager}</b></div>
+                <div><small>Area Supervisor</small><b>${bObj.areaSup}</b></div>
+                <div><small>Supervisor</small><b>${bObj.sup}</b></div>`;
+            
+            let listBody = document.getElementById('modal-member-list');
+            listBody.innerHTML = '';
+            employees.filter(e => e.branch === name).forEach(emp => {
+                let cleanPhone = emp.contact ? emp.contact.replace(/[^0-9]/g, '') : '';
+                listBody.innerHTML += `
+                    <tr>
+                        <td>${emp.photo?`<img src="${emp.photo}" class="emp-photo-thumb">`:'<i class="fa-solid fa-user"></i>'}</td>
+                        <td><b>${emp.name}</b></td>
+                        <td><span class="badge" style="background:#0f172a;">${emp.companyNo || 'N/A'}</span></td>
+                        <td>Iqama: ${emp.id}</td>
+                        <td>${emp.role}</td>
+                        <td>${emp.contact} ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}" target="_blank" class="whatsapp-btn" style="padding:2px 6px; font-size:10px; margin-left:5px;"><i class="fa-brands fa-whatsapp"></i></a>` : ''}</td>
+                    </tr>`;
+            });
+            document.getElementById('branchModal').style.display = 'flex';
+        }
+
+        function closeBranchModal() { document.getElementById('branchModal').style.display = 'none'; }
+
+        function createNewUser(e) {
+            e.preventDefault();
+            let u = document.getElementById('newUsername').value.trim();
+            let p = document.getElementById('newPassword').value.trim();
+            let perms = Array.from(document.querySelectorAll('.perm-checkbox:checked')).map(cb => parseInt(cb.value));
+            usersData.push({ username: u, password: p, role: 'user', permissions: perms });
+            localStorage.setItem('abc_users_rbac', JSON.stringify(usersData));
+            alert('User Created!');
+            e.target.reset();
+            renderUserTable();
+        }
+
+        function renderUserTable() {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+            usersData.forEach((usr, i) => {
+                tbody.innerHTML += `<tr><td><b>${usr.username}</b></td><td><span class="badge" style="background:${usr.role==='admin'?'#ef4444':'#3b82f6'}">${usr.role}</span></td><td>${usr.role==='admin'?'All':usr.permissions.join(', ')}</td><td>${usr.username==='admin'?'-':`<button onclick="deleteUser(${i})" style="background:#ef4444; color:#fff; border:none; padding:4px 10px; border-radius:4px;">Delete</button>`}</td></tr>`;
+            });
+        }
+
+        function deleteUser(i) {
+            usersData.splice(i, 1);
+            localStorage.setItem('abc_users_rbac', JSON.stringify(usersData));
+            renderUserTable();
+        }
+
+        function exportToExcel() {
+            let wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(employees), "Staff");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vehicles), "Vehicles");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(branches), "Branches");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rooms), "Rooms");
+            XLSX.writeFile(wb, "ABC_Company_ERP_Data.xlsx");
+        }
+
+        function exportBranchExcel() {
+            let branchName = document.getElementById('exportBranchSelect').value;
+            if(!branchName) {
+                alert('Please select a branch first!');
+                return;
+            }
+            let filteredStaff = employees.filter(e => e.branch === branchName);
+            if(filteredStaff.length === 0) {
+                alert('No staff members found in this branch!');
+                return;
+            }
+            let wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filteredStaff), branchName.replace(/[^a-zA-Z0-9]/g, '_'));
+            XLSX.writeFile(wb, `ABC_Company_${branchName.replace(/[^a-zA-Z0-9]/g, '_')}_Staff.xlsx`);
+        }
+
+        function importFromExcel(e) {
+            let reader = new FileReader();
+            reader.onload = function(evt) {
+                let wb = XLSX.read(new Uint8Array(evt.target.result), {type: 'array'});
+                if(wb.SheetNames.includes("Staff")) { employees = XLSX.utils.sheet_to_json(wb.Sheets["Staff"]); localStorage.setItem('abc_employees', JSON.stringify(employees)); }
+                if(wb.SheetNames.includes("Vehicles")) { vehicles = XLSX.utils.sheet_to_json(wb.Sheets["Vehicles"]); localStorage.setItem('abc_vehicles', JSON.stringify(vehicles)); }
+                if(wb.SheetNames.includes("Branches")) { branches = XLSX.utils.sheet_to_json(wb.Sheets["Branches"]); localStorage.setItem('abc_branches', JSON.stringify(branches)); }
+                if(wb.SheetNames.includes("Rooms")) { rooms = XLSX.utils.sheet_to_json(wb.Sheets["Rooms"]); localStorage.setItem('abc_rooms', JSON.stringify(rooms)); }
+                refreshAll();
+                alert('Imported Successfully!');
+            };
+            reader.readAsArrayBuffer(e.target.files[0]);
+        }
+    </script>
+</body>
+</html>
